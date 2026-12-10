@@ -1,4 +1,6 @@
+
 import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
 import analyzeRepo from "./analyzeRepo.js";
 
 const supabase = createClient(
@@ -7,536 +9,665 @@ const supabase = createClient(
 );
 
 function createTroubleshooting(reason) {
-  const text =
-    (reason || "")
-      .toLowerCase();
-
+  const text = String(reason || "").toLowerCase();
   const fixes = [];
 
   if (
-    text.includes(
-      "framework"
-    )
+    text.includes("repository") ||
+    text.includes("github") ||
+    text.includes("not found") ||
+    text.includes("404")
   ) {
     fixes.push(
-`Framework could not be deployed.
+      `GitHub repository could not be accessed.
+
+Possible causes:
+• Incorrect repository owner or name
+• Repository URL contains an unsupported format
+• Repository is private and GitHub access is unavailable
+• GitHub token lacks the required permissions
+
+Solutions:
+• Check the repository URL
+• Confirm that the repository exists
+• Confirm that the repository is public
+• Check the configured GITHUB_TOKEN if one is used`
+    );
+  }
+
+  if (text.includes("framework")) {
+    fixes.push(
+      `Framework deployment issue.
 
 Possible causes:
 • Unsupported framework
-• Framework auto-detection failed
-• Missing config files
+• Incorrect framework detection
+• Missing configuration files
 
 Solutions:
-• Add package.json
-• Add vercel.json if needed
-• Try Vite / Next.js / Express`
+• Check the framework and package.json
+• Confirm the deployment configuration
+• Review the detected build command`
     );
   }
 
-  if (
-    text.includes(
-      "workspace"
-    )
-  ) {
+  if (text.includes("workspace") || text.includes("root directory")) {
     fixes.push(
-`Monorepo detected.
+      `Project root configuration issue.
 
 Possible causes:
-• Project inside subfolder
-• Workspace packages unsupported
+• Application is inside a subfolder
+• Monorepo root was selected incorrectly
+• Workspace dependencies are not configured correctly
 
 Solutions:
-• Configure frontend root
-• Add proper build directory`
+• Check the selected package.json location
+• Confirm the Vercel root directory
+• Check workspace dependency configuration`
     );
   }
 
-  if (
-    text.includes(
-      "build"
-    )
-  ) {
+  if (text.includes("build") || text.includes("install")) {
     fixes.push(
-`Build process failed.
+      `Build or dependency installation issue.
 
 Possible causes:
-• Missing build script
-• Syntax errors
-• Wrong output folder
+• Missing or incorrect build script
+• Dependency installation failure
+• Incompatible package manager or lockfile
+• Application build error
 
 Solutions:
-• Run npm run build locally
-• Verify scripts`
+• Run the installation command locally
+• Run the build command locally
+• Check that the lockfile matches the package manager
+• Review the Vercel build logs`
     );
+  }
+
+  if (text.includes("vercel") || text.includes("deployment")) {
+    fixes.push(
+      `Vercel deployment issue.
+
+Possible causes:
+• Invalid Vercel token
+• GitHub repository not connected to the Vercel account
+• Unsupported deployment configuration
+• Vercel rejected the deployment request
+
+Solutions:
+• Check VERCEL_TOKEN
+• Confirm GitHub integration permissions in Vercel
+• Review the Vercel API error message
+• Verify the deployment settings`
+    );
+  }
+
+  if (fixes.length === 0) {
+    fixes.push(
+      `General troubleshooting:
+
+• Check the repository URL
+• Review the LaunchAlly analysis
+• Verify deployment configuration
+• Check GitHub access
+• Review Vercel deployment logs`
+    );
+  }
+
+  return fixes.join("\n\n");
+}
+
+function getDeploymentUrl(value) {
+  if (!value || typeof value !== "string") {
+    return null;
+  }
+
+  return value.startsWith("http://") || value.startsWith("https://")
+    ? value
+    : `https://${value}`;
+}
+
+function getProjectRoot(analysis) {
+  // The newer analyzer provides the exact selected package.json path.
+  if (typeof analysis.packagePath === "string") {
+    const path = analysis.packagePath
+      .replace(/\\/g, "/")
+      .replace(/^\/+|\/+$/g, "");
+
+    const directory = path.split("/").slice(0, -1).join("/");
+
+    return directory || null;
+  }
+
+  // Backward compatibility with older analyzer results.
+  if (Array.isArray(analysis.detected)) {
+    const packageFile = analysis.detected.find(
+      item =>
+        typeof item === "string" &&
+        item.endsWith("/package.json")
+    );
+
+    if (packageFile) {
+      return packageFile
+        .replace(/\\/g, "/")
+        .replace(/\/package\.json$/, "");
+    }
+  }
+
+  return null;
+}
+
+function getVercelFramework(analysis) {
+  if (analysis.deploymentStrategy === "python") {
+    return null;
   }
 
   if (
-    text.includes(
-      "package"
-    )
+    analysis.framework === "react" &&
+    analysis.outputDirectory === "dist"
   ) {
-    fixes.push(
-`package.json issue.
-
-Solutions:
-• Verify package.json exists
-• Add dependencies
-• Commit lockfile`
-    );
+    return "vite";
   }
 
-  if (
-    text.includes(
-      "module"
-    )
-  ) {
-    fixes.push(
-`Dependency error.
-
-Solutions:
-• npm install
-• Commit package-lock.json
-• Check imports`
-    );
-  }
-
-  if (
-    text.includes(
-      "repository"
-    )
-  ) {
-    fixes.push(
-`Repository unavailable.
-
-Solutions:
-• Verify URL
-• Make repo public
-• Check GitHub permissions`
-    );
-  }
-
-  if (
-    fixes.length === 0
-  ) {
-    fixes.push(
-`General troubleshooting:
-
-• Check repository structure
-• Verify framework
-• Run build locally
-• Review deployment logs`
-    );
-  }
-
-  return fixes.join(
-    "\n\n"
-  );
+  return analysis.framework || null;
 }
 
 async function updateDeployment(
   deploymentId,
   status,
   logs,
-  url = null
+  url = null,
+  extra = {}
 ) {
   try {
+    const update = {
+      status,
+      logs,
+      ...extra
+    };
 
-    await supabase
+    if (url) {
+      update.url = url;
+    }
+
+    const { error } = await supabase
       .from("deployments")
-      .update({
-        status,
-        logs,
-        ...(url
-          ? { url }
-          : {}),
-      })
-      .eq(
-        "deployment_id",
-        deploymentId
-      );
+      .update(update)
+      .eq("deployment_id", deploymentId);
 
-  } catch (err) {
+    if (error) {
+      console.error("[UPDATE ERROR]", error.message);
+      return false;
+    }
 
-    console.error(
-      "[UPDATE ERROR]",
-      err
-    );
+    return true;
+  } catch (error) {
+    console.error("[UPDATE ERROR]", error);
+    return false;
   }
 }
 
-export default async function handler(
-  req,
-  res
-) {
+async function getGitHubRepository(owner, repo) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
 
-  let tempDeploymentId =
-    crypto.randomUUID();
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  const response = await fetch(
+    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    { headers }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new Error(
+        `GitHub repository "${owner}/${repo}" was not found or is not accessible with the configured GitHub credentials.`
+      );
+    }
+
+    if (response.status === 401) {
+      throw new Error(
+        "GitHub authentication failed. Check GITHUB_TOKEN."
+      );
+    }
+
+    if (response.status === 403) {
+      throw new Error(
+        "GitHub denied access. Check repository permissions or API rate limits."
+      );
+    }
+
+    throw new Error(
+      data.message || `GitHub request failed with status ${response.status}.`
+    );
+  }
+
+  if (!data.id) {
+    throw new Error(
+      "GitHub returned repository information without a repository ID."
+    );
+  }
+
+  return data;
+}
+
+export default async function handler(req, res) {
+  const tempDeploymentId = randomUUID();
+  let deploymentRecordCreated = false;
 
   try {
+    if (req.method !== "POST") {
+      return res.status(405).json({
+        error: "Method not allowed"
+      });
+    }
 
     if (
-      req.method !==
-      "POST"
+      !process.env.SUPABASE_URL ||
+      !process.env.SUPABASE_SERVICE_ROLE_KEY
     ) {
-      return res
-        .status(405)
-        .json({
-          error:
-            "Method not allowed",
-        });
+      throw new Error("Supabase server configuration is missing.");
+    }
+
+    if (!process.env.VERCEL_TOKEN) {
+      throw new Error("VERCEL_TOKEN is not configured.");
     }
 
     const {
       repoUrl,
       projectName,
       teamId,
-      projectId,
-    } = req.body;
+      projectId
+    } = req.body || {};
 
-    const { data: project, error: projectError } =
-  await supabase
-    .from("projects")
-    .select("id, env_vars")
-    .eq("id", projectId)
-    .eq("team_id", teamId)
-    .single();
-
-if (projectError || !project) {
-  throw new Error(
-    "Project not found or does not belong to this team."
-  );
-}
-
-const projectEnv = project.env_vars || {};
-
+    // Validate before making any database queries.
     if (
-      !repoUrl ||
-      !projectName ||
+      typeof repoUrl !== "string" ||
+      !repoUrl.trim() ||
+      typeof projectName !== "string" ||
+      !projectName.trim() ||
       !teamId ||
-      !projectId 
+      !projectId
     ) {
-      return res
-        .status(400)
-        .json({
-          error:
-            "Missing deployment fields",
-        });
+      return res.status(400).json({
+        error: "Missing or invalid deployment fields."
+      });
     }
 
-    
+    /*
+    ==========================
+    PROJECT VALIDATION
+    ==========================
+    */
 
-/*
-==========================
-FREE PLAN DEPLOYMENT LIMIT
-==========================
-*/
+    const {
+      data: project,
+      error: projectError
+    } = await supabase
+      .from("projects")
+      .select("id, env_vars")
+      .eq("id", projectId)
+      .eq("team_id", teamId)
+      .single();
 
-const { data: team } = await supabase
-  .from("teams")
-  .select("owner_id")
-  .eq("id", teamId)
-  .single();
-
-const { data: owner } = await supabase
-  .from("users")
-  .select("plan")
-  .eq("id", team.owner_id)
-  .single();
-
-if ((owner?.plan || "FREE") === "FREE") {
-
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0,0,0,0);
-
-  const { count } = await supabase
-    .from("deployments")
-    .select("*", {
-      count: "exact",
-      head: true
-    })
-    .eq("team_id", teamId)
-    .gte(
-      "created_at",
-      startOfMonth.toISOString()
-    );
-
-  if (count >= 5) {
-    return res.status(403).json({
-      error:
-      "Free plan allows only 5 deployments per month."
-    });
-  }
-
-}
-await supabase
-     .from("deployments")
-     .insert({
-     deployment_id: tempDeploymentId,
-     project_id: projectId,
-     team_id: teamId,
-     status: "ANALYZING",
-     logs: `
-     🔎 Checking repository...
-
-     Repository:
-     ${repoUrl}
-     `.trim(),
-});
-/*
-==========================
-REPOSITORY ANALYSIS
-==========================
-*/
-
-    const analysis = await analyzeRepo(repoUrl);
-
-console.log("[ANALYSIS]", analysis);
-
-if (!analysis.valid) {
-  throw new Error(analysis.reason);
-}
-
-if (!analysis.deployable) {
-  throw new Error(analysis.reason);
-}
-
-const githubOwner = analysis.owner;
-const repo = analysis.repo;
-
-const githubRes = await fetch(
-  `https://api.github.com/repos/${githubOwner}/${repo}`,
-  {
-    headers: {
-      Accept: "application/vnd.github+json",
-      ...(process.env.GITHUB_TOKEN && {
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      }),
-    },
-  }
-);
-
-if (!githubRes.ok) {
-  const error = await githubRes.json().catch(() => ({}));
-
-  throw new Error(
-    error.message || "Unable to access GitHub repository."
-  );
-}
-
-const github = await githubRes.json();
-
-
-    await updateDeployment(
-     tempDeploymentId,
-      "BUILDING",
-      `
-     🚀 Deployment started
-
-       Framework:
-        ${analysis.framework}
-
-      Install:
-        ${analysis.installCommand}
-
-      Build:
-        ${analysis.buildCommand}
-
-      Output:
-        ${analysis.outputDirectory}
-
-      Detected:
-        ${analysis.detected?.join(", ") || "None"}
-      `
-    );
-
-    const rootDirectory =
-      analysis.detected?.includes(
-        "frontend/package.json"
-      )
-        ? "frontend"
-        : null;
-
-    console.log(
-     "VITE_SUPABASE_URL exists =",
-     !!process.env.VITE_SUPABASE_URL
-    );
-
-    console.log(
-     "VITE_SUPABASE_ANON_KEY exists =",
-     !!process.env.VITE_SUPABASE_ANON_KEY
-    );
-
-const vercelFramework =
-  analysis.framework === "react" &&
-  analysis.outputDirectory === "dist"
-    ? "vite"
-    : analysis.framework;
-const isPython =
-  analysis.deploymentStrategy === "python";
-
-const vercelPayload = {
-  name: `${projectName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`,
-
-  gitSource: {
-    type: "github",
-    repoId: github.id,
-    ref: github.default_branch || "main",
-  },
-
-  projectSettings: {
-  framework: isPython ? null : vercelFramework,
-
-  ...(rootDirectory ? { rootDirectory } : {}),
-
-  installCommand: analysis.installCommand,
-
-  ...(analysis.buildCommand
-    ? { buildCommand: analysis.buildCommand }
-    : {}),
-
-  ...(analysis.outputDirectory
-    ? { outputDirectory: analysis.outputDirectory }
-    : {}),
-},
-
-  env: projectEnv,
-};
-
-console.log("[ENV CHECK]", {
-  projectId,
-  keys: Object.keys(projectEnv),
-  count: Object.keys(projectEnv).length,
-});
-    console.log("[VERCEL REQUEST]", {
-  name: vercelPayload.name,
-  framework: vercelPayload.projectSettings.framework,
-  rootDirectory:
-    vercelPayload.projectSettings.rootDirectory || null,
-  envKeys: Object.keys(projectEnv),
-});
-
-    const vercelRes =
-      await fetch(
-        "https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1",
-        {
-          method:
-            "POST",
-
-          headers: {
-            Authorization:
-              `Bearer ${process.env.VERCEL_TOKEN}`,
-
-            "Content-Type":
-              "application/json",
-          },
-
-          body:
-            JSON.stringify(
-              vercelPayload
-            ),
-        }
-      );
-
-    const deployment =
-      await vercelRes.json();
-
-    console.log(
-      "[VERCEL RESPONSE]",
-      deployment
-    );
-
-    if (
-      !vercelRes.ok
-    ) {
+    if (projectError || !project) {
       throw new Error(
-        deployment?.error?.message ||
-        deployment?.message ||
-        "Deployment rejected"
+        "Project not found or does not belong to this team."
       );
     }
 
-    await supabase
-  .from("deployments")
-  .update({
-    status:
-      deployment.readyState ||
-      "BUILDING",
+    const projectEnv =
+      project.env_vars &&
+      typeof project.env_vars === "object" &&
+      !Array.isArray(project.env_vars)
+        ? project.env_vars
+        : {};
 
-    url:
-      deployment.url
-        ? `https://${deployment.url}`
-        : null,
+    /*
+    ==========================
+    TEAM AND PLAN VALIDATION
+    ==========================
+    */
 
-    vercel_deployment_id:
-      deployment.id,
+    const {
+      data: team,
+      error: teamError
+    } = await supabase
+      .from("teams")
+      .select("owner_id")
+      .eq("id", teamId)
+      .single();
 
-    logs:
-     `
-      🚀 Deployment accepted
-
-         Deployment ID:
-          ${deployment.id}
-
-         Framework:
-          ${analysis.framework}
-         `.trim()
-        })
-        .eq(
-        "deployment_id",
-        tempDeploymentId
+    if (teamError || !team?.owner_id) {
+      throw new Error(
+        "Team not found or team owner could not be identified."
       );
+    }
 
-    return res
-      .status(200)
-      .json({
+    const {
+      data: owner,
+      error: ownerError
+    } = await supabase
+      .from("users")
+      .select("plan")
+      .eq("id", team.owner_id)
+      .single();
 
-        deploymentId:
-          deployment.id,
+    if (ownerError && ownerError.code !== "PGRST116") {
+      throw new Error(
+        "Unable to verify the team's subscription plan."
+      );
+    }
 
-        localDeploymentId:
-          tempDeploymentId,
+    if ((owner?.plan || "FREE").toUpperCase() === "FREE") {
+      const startOfMonth = new Date();
+      startOfMonth.setDate(1);
+      startOfMonth.setHours(0, 0, 0, 0);
 
-        url:
-          deployment.url
-            ? `https://${deployment.url}`
-            : null,
+      const {
+        count,
+        error: countError
+      } = await supabase
+        .from("deployments")
+        .select("*", {
+          count: "exact",
+          head: true
+        })
+        .eq("team_id", teamId)
+        .gte("created_at", startOfMonth.toISOString());
 
-        analysis,
+      if (countError) {
+        throw new Error(
+          "Unable to verify the monthly deployment limit."
+        );
+      }
+
+      if ((count || 0) >= 5) {
+        return res.status(403).json({
+          error: "Free plan allows only 5 deployments per month."
+        });
+      }
+    }
+
+    /*
+    ==========================
+    CREATE DEPLOYMENT RECORD
+    ==========================
+    */
+
+    const {
+      error: insertError
+    } = await supabase
+      .from("deployments")
+      .insert({
+        deployment_id: tempDeploymentId,
+        project_id: projectId,
+        team_id: teamId,
+        status: "ANALYZING",
+        logs: [
+          "🔎 Checking repository...",
+          "",
+          `Repository: ${repoUrl.trim()}`
+        ].join("\n")
       });
 
-  } catch (err) {
+    if (insertError) {
+      throw new Error(
+        `Could not create deployment record: ${insertError.message}`
+      );
+    }
 
-    console.error(
-      "[DEPLOY ERROR]",
-      err
+    deploymentRecordCreated = true;
+
+    /*
+    ==========================
+    REPOSITORY ANALYSIS
+    ==========================
+    */
+
+    const analysis = await analyzeRepo(repoUrl.trim());
+
+    console.log("[ANALYSIS]", {
+      valid: analysis?.valid,
+      deployable: analysis?.deployable,
+      owner: analysis?.owner,
+      repo: analysis?.repo,
+      framework: analysis?.framework,
+      packagePath: analysis?.packagePath,
+      analysisVersion: analysis?.analysisVersion
+    });
+
+    if (!analysis?.valid) {
+      throw new Error(
+        analysis?.reason || "Repository analysis failed."
+      );
+    }
+
+    if (!analysis.deployable) {
+      throw new Error(
+        analysis.reason ||
+        "This repository is not currently supported for deployment."
+      );
+    }
+
+    // Normalize once more as a defensive measure.
+    const githubOwner = String(analysis.owner || "").trim();
+    const githubRepo = String(analysis.repo || "")
+      .trim()
+      .replace(/\.git$/i, "");
+
+    if (!githubOwner || !githubRepo) {
+      throw new Error(
+        "Repository analysis did not return a valid GitHub owner and repository name."
+      );
+    }
+
+    /*
+    ==========================
+    VERIFY GITHUB REPOSITORY
+    ==========================
+    */
+
+    const github = await getGitHubRepository(
+      githubOwner,
+      githubRepo
     );
+
+    const defaultBranch =
+      analysis.defaultBranch ||
+      github.default_branch ||
+      "main";
+
+    /*
+    ==========================
+    PREPARE VERCEL DEPLOYMENT
+    ==========================
+    */
+
+    const vercelFramework = getVercelFramework(analysis);
+    const rootDirectory = getProjectRoot(analysis);
+
+    const safeProjectName = projectName
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 45);
+
+    if (!safeProjectName) {
+      throw new Error(
+        "Project name does not contain valid characters for a Vercel deployment."
+      );
+    }
+
+    const deploymentName =
+      `${safeProjectName}-${Date.now()}`.slice(0, 100);
+
+    const projectSettings = {
+      framework: vercelFramework,
+      installCommand: analysis.installCommand || undefined,
+      ...(analysis.buildCommand
+        ? { buildCommand: analysis.buildCommand }
+        : {}),
+      ...(analysis.outputDirectory
+        ? { outputDirectory: analysis.outputDirectory }
+        : {}),
+      ...(rootDirectory
+        ? { rootDirectory }
+        : {})
+    };
+
+    const vercelPayload = {
+      name: deploymentName,
+      gitSource: {
+        type: "github",
+        repoId: github.id,
+        ref: defaultBranch
+      },
+      projectSettings,
+      env: projectEnv
+    };
+
+    console.log("[VERCEL REQUEST]", {
+      name: deploymentName,
+      repository: `${githubOwner}/${githubRepo}`,
+      repositoryId: github.id,
+      branch: defaultBranch,
+      framework: vercelFramework,
+      rootDirectory,
+      environmentVariableCount: Object.keys(projectEnv).length
+    });
 
     await updateDeployment(
       tempDeploymentId,
-
-      "ERROR",
-
-`
-❌ Deployment failed
-
-Reason:
-
-${err.message}
-
-Troubleshooting:
-
-${createTroubleshooting(
-err.message
-)}
-`.trim()
+      "BUILDING",
+      [
+        "🚀 Deployment started",
+        "",
+        `Repository: ${githubOwner}/${githubRepo}`,
+        `Branch: ${defaultBranch}`,
+        `Framework: ${analysis.framework || "Auto-detected"}`,
+        `Package: ${analysis.packagePath || "Repository root"}`,
+        `Install: ${analysis.installCommand || "Vercel default"}`,
+        `Build: ${analysis.buildCommand || "Vercel default"}`,
+        `Output: ${analysis.outputDirectory || "Vercel default"}`,
+        "",
+        "Sending deployment request to Vercel..."
+      ].join("\n")
     );
 
-    return res
-      .status(500)
-      .json({
-        error:
-          err.message,
-      });
+    /*
+    ==========================
+    CREATE VERCEL DEPLOYMENT
+    ==========================
+    */
+
+    const vercelRes = await fetch(
+      "https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.VERCEL_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(vercelPayload)
+      }
+    );
+
+    const deployment = await vercelRes.json().catch(() => ({}));
+
+    console.log("[VERCEL RESPONSE]", {
+      status: vercelRes.status,
+      id: deployment.id || null,
+      readyState: deployment.readyState || null,
+      error: deployment.error?.message || deployment.message || null
+    });
+
+    if (!vercelRes.ok) {
+      throw new Error(
+        deployment?.error?.message ||
+        deployment?.message ||
+        `Vercel rejected the deployment request (HTTP ${vercelRes.status}).`
+      );
+    }
+
+    if (!deployment.id) {
+      throw new Error(
+        "Vercel accepted the request but did not return a deployment ID."
+      );
+    }
+
+    const deploymentUrl = getDeploymentUrl(deployment.url);
+
+    /*
+    ==========================
+    SAVE VERCEL DEPLOYMENT
+    ==========================
+    */
+
+    const { error: saveError } = await supabase
+      .from("deployments")
+      .update({
+        status: deployment.readyState || "BUILDING",
+        url: deploymentUrl,
+        vercel_deployment_id: deployment.id,
+        logs: [
+          "🚀 Deployment accepted by Vercel",
+          "",
+          `Deployment ID: ${deployment.id}`,
+          `Repository: ${githubOwner}/${githubRepo}`,
+          `Framework: ${analysis.framework || "Auto-detected"}`,
+          `Root directory: ${rootDirectory || "/"}`,
+          `URL: ${deploymentUrl || "Pending"}`
+        ].join("\n")
+      })
+      .eq("deployment_id", tempDeploymentId);
+
+    if (saveError) {
+      console.error("[DEPLOYMENT SAVE ERROR]", saveError.message);
+
+      throw new Error(
+        "Vercel created the deployment, but LaunchAlly could not save its deployment details."
+      );
+    }
+
+    return res.status(200).json({
+      deploymentId: deployment.id,
+      localDeploymentId: tempDeploymentId,
+      url: deploymentUrl,
+      analysis
+    });
+
+  } catch (err) {
+    console.error("[DEPLOY ERROR]", err);
+
+    const reason =
+      err?.message || "Unknown deployment error.";
+
+    if (deploymentRecordCreated) {
+      await updateDeployment(
+        tempDeploymentId,
+        "ERROR",
+        [
+          "❌ Deployment failed",
+          "",
+          `Reason: ${reason}`,
+          "",
+          "Troubleshooting:",
+          createTroubleshooting(reason)
+        ].join("\n")
+      );
+    }
+
+    return res.status(500).json({
+      error: reason
+    });
   }
 }

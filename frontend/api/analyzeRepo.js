@@ -185,15 +185,17 @@ function parseRepository(input) {
       const url = new URL(value);
 
       if (
-        url.hostname.toLowerCase() !== "github.com" &&
-        url.hostname.toLowerCase() !== "www.github.com"
+        !["github.com", "www.github.com"].includes(
+          url.hostname.toLowerCase()
+        )
       ) {
         return null;
       }
 
       const parts = url.pathname
         .split("/")
-        .filter(Boolean);
+        .filter(Boolean)
+        .map(part => decodeURIComponent(part));
 
       if (parts.length < 2) return null;
 
@@ -215,6 +217,10 @@ function parseRepository(input) {
     [owner, repo] = parts;
   }
 
+  // GitHub repository URLs commonly end in .git.
+  // Remove it before making GitHub API requests.
+  repo = String(repo || "").replace(/\.git$/i, "");
+
   if (!owner || !repo) return null;
 
   const validPart = /^[a-zA-Z0-9_.-]+$/;
@@ -230,12 +236,8 @@ function parseRepository(input) {
     return null;
   }
 
-  return {
-    owner,
-    repo
-  };
+  return { owner, repo };
 }
-
 async function fetchGitHubJson(url) {
   const response = await fetch(url, {
     headers: githubHeaders()
