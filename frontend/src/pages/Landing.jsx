@@ -235,18 +235,19 @@ export default function Landing() {
             <div className="la-section-heading">
               <span className="la-kicker">Straightforward pricing</span>
               <h2>Start free. Upgrade to Pro when you're ready.</h2>
-              <p>Try LaunchAlly with five projects and five monthly deployments. Upgrade for the full supported deployment experience and hosting features.</p>
+              <p>Create as many teams and projects as you need. Free includes five deployments per month across your account; Pro removes the deployment limit and unlocks LaunchAlly hosting.</p>
             </div>
             <div className="la-pricing-grid la-pricing-two">
               <article className="la-plan-card">
                 <span className="la-price-label">FOR GETTING STARTED</span>
                 <h3>Free</h3>
                 <div className="la-price">€0 <small>/ forever</small></div>
-                <p>Explore LaunchAlly and deploy a few projects before upgrading.</p>
+                <p>Build your workspace freely and use five deployments every month.</p>
                 <ul>
-                  <li><Check size={15}/> Up to 5 projects across your teams</li>
-                  <li><Check size={15}/> 5 deployments per month</li>
-                  <li><Check size={15}/> Team workspaces</li>
+                  <li><Check size={15}/> Unlimited teams and projects</li>
+                  <li><Check size={15}/> 5 deployments per month across your account</li>
+                  <li><Check size={15}/> Team collaboration</li>
+                  <li><Check size={15}/> Up to 3 active members per team</li>
                   <li><Check size={15}/> Repository analysis and deployment logs</li>
                 </ul>
                 <Link className="la-button la-button-ghost la-full-button" to="/register">Create a free account <ArrowUpRight size={16}/></Link>
@@ -255,18 +256,19 @@ export default function Landing() {
                 <span className="la-price-label">FULL LAUNCHALLY EXPERIENCE</span>
                 <h3>Pro</h3>
                 <div className="la-price">€7 <small>/ month</small></div>
-                <p>For builders who want the complete supported deployment toolkit.</p>
+                <p>One simple plan for unlimited deployment and LaunchAlly hosting features.</p>
                 <ul>
+                  <li><Check size={15}/> Unlimited deployments</li>
+                  <li><Check size={15}/> Unlimited teams and projects</li>
+                  <li><Check size={15}/> Unlimited team members and invitations</li>
                   <li><Check size={15}/> Full access to supported deployment systems</li>
-                  <li><Check size={15}/> LaunchAlly hosting features</li>
-                  <li><Check size={15}/> More projects and deployments</li>
+                  <li><Check size={15}/> LaunchAlly hosting access for supported projects</li>
                   <li><Check size={15}/> Advanced deployment insights and troubleshooting</li>
-                  <li><Check size={15}/> Team collaboration features</li>
                 </ul>
                 <Link className="la-button la-button-primary la-full-button" to="/register">Get LaunchAlly Pro <ArrowUpRight size={16}/></Link>
               </article>
             </div>
-            <p className="la-pricing-footnote">Hosting availability depends on the supported deployment route. Domain registration, databases, and usage charged by third-party infrastructure providers may cost extra. Any such charges must be clearly disclosed before purchase. Pro access does not mean unlimited third-party infrastructure usage.</p>
+            <p className="la-pricing-footnote">Five free deployments are shared across your account each calendar month, regardless of how many teams or projects you create. Pro includes unlimited LaunchAlly deployments. Third-party infrastructure usage, domain registration, databases and other provider charges may be billed separately and are not unlimited.</p>
           </div>
         </section>
 
