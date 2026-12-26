@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight,
   CircleHelp, Code2, ExternalLink, Github, Globe2, LockKeyhole, Play,
-  Rocket, ShieldCheck, Sparkles, Terminal, X, Zap,
+  Rocket, ShieldCheck, Sparkles, Terminal, X, Zap, AlertTriangle, Database,
 } from "lucide-react";
 import logo from "../assets/logo.png";
 import demoVideo from "../assets/DeployAlly.mp4";
@@ -147,7 +147,8 @@ export default function Landing() {
           <nav className={`la-nav-links ${mobileMenu ? "is-open" : ""}`} aria-label="Main navigation">
             <a href="#how-it-works" onClick={() => setMobileMenu(false)}>How it works</a>
             <a href="#launch-check" onClick={() => setMobileMenu(false)}>Launch check</a>
-            <a href="#launch-rescue" onClick={() => setMobileMenu(false)}>Launch Rescue</a>
+            <a href="#use-cases" onClick={() => setMobileMenu(false)}>Who it's for</a>
+            <a href="#pricing" onClick={() => setMobileMenu(false)}>Pricing</a>
             <Link to="/login" onClick={() => setMobileMenu(false)}>Log in</Link>
             <Link className="la-nav-cta" to="/register" onClick={() => setMobileMenu(false)}>Get started <ArrowUpRight size={15} /></Link>
           </nav>
@@ -162,14 +163,14 @@ export default function Landing() {
           <div className="la-hero-glow" />
           <div className="la-container la-hero-grid">
             <div className="la-hero-copy">
-              <div className="la-eyebrow"><span className="la-live-dot" /> A clearer launch for your website or app</div>
-              <h1>Your project deserves<br /><span>a smoother launch.</span></h1>
-              <p className="la-hero-lead">Understand what your project needs, make sense of deployment settings and follow a clearer path from repository to live website.</p>
+              <div className="la-eyebrow"><span className="la-live-dot" /> From GitHub project to a clearer launch</div>
+              <h1>Build the thing.<br /><span>We simplify the launch.</span></h1>
+              <p className="la-hero-lead">LaunchAlly helps you understand your project, make sense of deployment settings and get from repository to a live website—with less guesswork and fewer confusing steps.</p>
               <div className="la-hero-actions">
                 <a className="la-button la-button-primary" href="#launch-check">Check my project <ArrowRight size={17} /></a>
                 <button className="la-button la-button-ghost" onClick={() => setShowVideo(true)}><Play size={16} fill="currentColor" /> Watch the demo</button>
               </div>
-              <div className="la-trust-line"><span><Check size={14} /> Clear setup guidance</span><span><Check size={14} /> No infrastructure jargon</span></div>
+              <div className="la-trust-line"><span><Check size={14} /> Understand your setup</span><span><Check size={14} /> Clearer deployment feedback</span><span><Check size={14} /> Keep control of your project</span></div>
             </div>
             <div className="la-demo-wrap">
               <div className="la-demo-top"><span className="la-window-dots"><i /><i /><i /></span><span>launchally / project overview</span><span className="la-demo-status"><b /> Preview</span></div>
@@ -188,6 +189,22 @@ export default function Landing() {
           <a className="la-scroll-cue" href="#how-it-works">Explore how it works <ArrowDown size={14} /></a>
         </section>
 
+        <section className="la-section la-problem" id="the-problem">
+          <div className="la-container">
+            <div className="la-section-heading la-heading-centered">
+              <span className="la-kicker">The part nobody tells you about</span>
+              <h2>Building is exciting.<br /><span>Getting it live can get messy.</span></h2>
+              <p>Your idea might be ready—but deployment can introduce a whole new set of unfamiliar decisions.</p>
+            </div>
+            <div className="la-problem-grid">
+              <article className="la-problem-card"><span className="la-visual-icon"><Github size={21}/></span><div><h3>Where do I even start?</h3><p>Repositories, frameworks, build commands and hosting choices can feel like a different language when all you want is to publish your project.</p></div><span className="la-problem-index">01</span></article>
+              <article className="la-problem-card"><span className="la-visual-icon"><AlertTriangle size={21}/></span><div><h3>Why did the deployment fail?</h3><p>A failed build often gives you logs without explaining what matters, where the problem starts or what to try next.</p></div><span className="la-problem-index">02</span></article>
+              <article className="la-problem-card"><span className="la-visual-icon"><Database size={21}/></span><div><h3>What else does my project need?</h3><p>Environment variables, APIs, databases and domains can turn a simple website launch into several disconnected tasks.</p></div><span className="la-problem-index">03</span></article>
+            </div>
+            <div className="la-problem-note"><Sparkles size={17}/><span>LaunchAlly is designed to make those steps easier to understand—without pretending every project is identical.</span></div>
+          </div>
+        </section>
+
         <section className="la-section la-how" id="how-it-works">
           <div className="la-container">
             <div className="la-section-heading"><span className="la-kicker">A simpler process</span><h2>Three steps. Less guesswork.</h2><p>You focus on what you're building. We'll help make the path to launch easier to understand.</p></div>
@@ -196,6 +213,25 @@ export default function Landing() {
               <article className="la-step-card featured"><div className="la-step-number">02</div><div className="la-step-icon"><Sparkles size={23} /></div><h3>Configure</h3><p>Understand the framework, build settings and requirements before trying to publish. Get clear explanations instead of cryptic errors.</p><span className="la-step-tag">A clear setup</span></article>
               <article className="la-step-card"><div className="la-step-number">03</div><div className="la-step-icon"><Rocket size={23} /></div><h3>Go live</h3><p>Deploy through a supported hosting route, then get a clear handover so you know where your website lives and what to do next.</p><span className="la-step-tag">Your live website</span></article>
             </div>
+          </div>
+        </section>
+
+        <section className="la-section la-use-cases" id="use-cases">
+          <div className="la-container">
+            <div className="la-section-heading"><span className="la-kicker">Made for people building things</span><h2>Wherever you are in your build, start here.</h2><p>Different projects have different launch needs. LaunchAlly helps you understand the next step for yours.</p></div>
+            <div className="la-use-grid">
+              <article className="la-use-card la-use-featured"><div className="la-use-art art-ai"><span className="art-window"><i></i><i></i><i></i><b>your-app/</b><em>✦ generated project</em><small>src&nbsp;&nbsp; package.json&nbsp;&nbsp; README</small></span><span className="art-spark">✦</span></div><div className="la-use-body"><span className="la-use-label">01 / AI BUILDERS</span><h3>You made it with AI. Now make sense of the launch.</h3><p>For projects created with tools like Lovable, Bolt or Replit. Understand the generated project and what it needs before publishing.</p><a href="#launch-check">Check an AI-built project <ArrowUpRight size={15}/></a></div></article>
+              <article className="la-use-card"><div className="la-use-art art-founder"><div className="art-browser"><span></span><span></span><span></span><b>your-idea.com</b><div className="art-browser-lines"><i></i><i></i><i></i></div></div><div className="art-orbit">↗</div></div><div className="la-use-body"><span className="la-use-label">02 / INDIE FOUNDERS</span><h3>Get your first product online.</h3><p>For solo founders and makers who want to focus on their product instead of getting lost in hosting configuration.</p><a href="#how-it-works">See how it works <ArrowUpRight size={15}/></a></div></article>
+              <article className="la-use-card"><div className="la-use-art art-dev"><div className="art-terminal"><span>terminal — project</span><code><i>$</i> npm run build</code><code className="terminal-ok">✓ build completed</code><code><i>$</i> ready to deploy</code></div></div><div className="la-use-body"><span className="la-use-label">03 / DEVELOPERS</span><h3>Spend less time guessing at deployment errors.</h3><p>For developers who want repository checks, clearer configuration context and a more understandable deployment workflow.</p><a href="#launch-check">Get a project checklist <ArrowUpRight size={15}/></a></div></article>
+              <article className="la-use-card"><div className="la-use-art art-team"><div className="art-team-card"><span className="team-avatar">A</span><span className="team-avatar second">M</span><span className="team-avatar third">J</span><b>One shared project space</b><small>Projects · deployments · team</small></div></div><div className="la-use-body"><span className="la-use-label">04 / SMALL TEAMS</span><h3>Keep projects and people organised.</h3><p>For small teams that need a shared place to manage projects, deployment activity and team access.</p><a href="#pricing">Compare plans <ArrowUpRight size={15}/></a></div></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="la-section la-product-view" id="product-experience">
+          <div className="la-container la-product-layout">
+            <div className="la-product-copy"><span className="la-kicker">A clearer project workspace</span><h2>See what matters.<br /><span>Know what to do next.</span></h2><p>Bring the key parts of launching a project into one understandable workflow—from repository checks to deployment status.</p><div className="la-product-points"><div><span><Check size={15}/></span><p><strong>Project context</strong><small>Understand the framework and build setup detected in your repository.</small></p></div><div><span><Check size={15}/></span><p><strong>Deployment visibility</strong><small>See deployment activity and the status of supported workflows.</small></p></div><div><span><Check size={15}/></span><p><strong>Useful next steps</strong><small>Get clearer guidance when configuration needs attention.</small></p></div></div><a className="la-text-link" href="#launch-check">Find your next step <ArrowRight size={16}/></a></div>
+            <div className="la-product-visual"><div className="la-product-window"><div className="la-product-window-top"><span className="la-window-dots"><i/><i/><i/></span><small>LAUNCHALLY / WORKSPACE</small><span className="la-product-avatar">A</span></div><div className="la-product-window-body"><aside><b>LA</b><i className="active"></i><i></i><i></i><i></i></aside><div className="la-product-main"><div className="la-product-title"><div><small>OVERVIEW</small><strong>My projects</strong></div><span>+ New project</span></div><div className="la-product-metrics"><div><small>PROJECTS</small><b>04</b><em>Across your teams</em></div><div><small>DEPLOYMENTS</small><b>12</b><em>Recent activity</em></div></div><div className="la-product-list"><div className="la-product-list-head"><b>Recent projects</b><small>View all ↗</small></div><div><i className="project-dot purple"></i><span><b>my-website</b><small>React · main branch</small></span><em>● Live</em></div><div><i className="project-dot green"></i><span><b>saas-dashboard</b><small>Next.js · main branch</small></span><em>● Ready</em></div><div><i className="project-dot orange"></i><span><b>portfolio-site</b><small>Static · production</small></span><em>● Live</em></div></div><div className="la-product-insight"><Sparkles size={14}/><span><b>Next step</b><small>Review the build settings before your next deployment.</small></span></div></div></div></div><p className="la-product-caption">Illustrative interface concept. Your actual dashboard shows your account's real projects and deployment data.</p></div>
           </div>
         </section>
 
@@ -230,16 +266,16 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="la-section la-rescue-section" id="launch-rescue">
+        <section className="la-section la-rescue-section" id="pricing">
           <div className="la-container">
             <div className="la-section-heading">
-              <span className="la-kicker">Straightforward pricing</span>
+              <span className="la-kicker">Simple, transparent plans</span>
               <h2>Start free. Upgrade to Pro when you're ready.</h2>
-              <p>Create as many teams and projects as you need. Free includes five deployments per month across your account; Pro removes the deployment limit and unlocks LaunchAlly hosting.</p>
+              <p>Start free with room to organise your work. Upgrade to Pro when you need unlimited deployments and LaunchAlly hosting access.</p>
             </div>
             <div className="la-pricing-grid la-pricing-two">
               <article className="la-plan-card">
-                <span className="la-price-label">FOR GETTING STARTED</span>
+                <span className="la-price-label">START BUILDING</span>
                 <h3>Free</h3>
                 <div className="la-price">€0 <small>/ forever</small></div>
                 <p>Build your workspace freely and use five deployments every month.</p>
@@ -253,7 +289,7 @@ export default function Landing() {
                 <Link className="la-button la-button-ghost la-full-button" to="/register">Create a free account <ArrowUpRight size={16}/></Link>
               </article>
               <article className="la-plan-card la-plan-featured">
-                <span className="la-price-label">FULL LAUNCHALLY EXPERIENCE</span>
+                <span className="la-price-label">ONE PLAN. FULL ACCESS.</span>
                 <h3>Pro</h3>
                 <div className="la-price">€7 <small>/ month</small></div>
                 <p>One simple plan for unlimited deployment and LaunchAlly hosting features.</p>
@@ -277,9 +313,31 @@ export default function Landing() {
         </section>
 
         <section className="la-bottom-cta"><div className="la-container"><span className="la-kicker">Ready when you are</span><h2>Make your next launch<br /><span>feel a little simpler.</span></h2><p>Start with the Launch Check and find the next step for your project.</p><a className="la-button la-button-primary" href="#launch-check">Check my project <ArrowRight size={17} /></a></div></section>
+
+        <section className="la-section la-faq" id="faq">
+          <div className="la-container la-faq-layout">
+            <div className="la-faq-intro"><span className="la-kicker">A few useful answers</span><h2>Good questions.<br /><span>Clear answers.</span></h2><p>Still deciding whether LaunchAlly fits your project? Start here.</p><a className="la-text-link" href="#footer-contact">Contact LaunchAlly <ArrowUpRight size={15}/></a></div>
+            <div className="la-faq-list">
+              <details><summary>What kinds of projects can I use LaunchAlly with?<span>+</span></summary><p>LaunchAlly is designed for supported web projects, including common frontend frameworks and selected full-stack setups. Compatibility depends on the repository structure, build process, runtime and external services required.</p></details>
+              <details><summary>Do I need to understand deployment?<span>+</span></summary><p>No. LaunchAlly is intended to make project setup and deployment easier to understand. Some projects still require technical configuration, and we aim to explain what needs attention rather than hide important details.</p></details>
+              <details><summary>What is included in the Free plan?<span>+</span></summary><p>Free includes unlimited teams and projects, five deployments per account each month, team collaboration and up to three active members per team.</p></details>
+              <details><summary>What do I get with Pro?<span>+</span></summary><p>Pro costs €7 per month and includes unlimited LaunchAlly deployments, unlimited teams and projects, unlimited team members and access to supported LaunchAlly hosting features. Third-party infrastructure, domain and database charges may be separate.</p></details>
+              <details><summary>Does LaunchAlly host every kind of application?<span>+</span></summary><p>No platform can safely promise compatibility with every repository. LaunchAlly supports defined deployment routes and project types; check your project's requirements before relying on a particular hosting setup.</p></details>
+              <details><summary>Is the Launch Check a technical scan of my repository?<span>+</span></summary><p>No. The Launch Check uses your answers to provide an educational starting recommendation. It does not access your repository, test your application or perform a security audit.</p></details>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="la-footer"><div className="la-container la-footer-inner"><Link className="la-brand" to="/"><img src={logo} alt="" /><span>LaunchAlly</span></Link><span>© {new Date().getFullYear()} LaunchAlly. Built to make launching clearer.</span><div><Link to="/login">Log in</Link><Link to="/register">Get started</Link></div></div></footer>
+      <footer className="la-footer">
+        <div className="la-container la-footer-main">
+          <div className="la-footer-brand"><Link className="la-brand" to="/"><img src={logo} alt=""/><span>LaunchAlly</span></Link><p>A clearer path from project repository to live website.</p></div>
+          <div className="la-footer-column"><b>Explore</b><a href="#how-it-works">How it works</a><a href="#use-cases">Who it's for</a><a href="#launch-check">Launch Check</a><a href="#pricing">Pricing</a></div>
+          <div className="la-footer-column"><b>Account</b><Link to="/register">Create account</Link><Link to="/login">Log in</Link><a href="#faq">FAQ</a></div>
+          <div className="la-footer-column" id="footer-contact"><b>Get in touch</b><a href="#faq">Read the FAQs</a><Link to="/register">Create an account</Link><span>Questions about your launch? Contact us through your account.</span></div>
+        </div>
+        <div className="la-container la-footer-bottom"><span>© {new Date().getFullYear()} LaunchAlly. All rights reserved.</span><span>Built to make launching clearer.</span></div>
+      </footer>
 
       {showVideo && <div className="la-modal-backdrop" role="presentation" onClick={() => setShowVideo(false)}><div className="la-video-modal" role="dialog" aria-modal="true" aria-label="LaunchAlly product demo" onClick={(event) => event.stopPropagation()}><div className="la-modal-header"><strong>See how LaunchAlly works</strong><button onClick={() => setShowVideo(false)} aria-label="Close video"><X /></button></div><video src={demoVideo} controls autoPlay playsInline /><p>This is a product demonstration. Actual compatibility and deployment results depend on the project.</p></div></div>}
     </div>
@@ -293,4 +351,29 @@ const styles = `
 @media(max-width:900px){.la-pricing-grid.la-pricing-two{grid-template-columns:1fr;max-width:540px}.la-hero-grid{grid-template-columns:1fr;gap:55px}.la-hero-copy{text-align:center}.la-hero-lead{margin:auto}.la-hero-actions,.la-trust-line{justify-content:center}.la-demo-wrap{width:min(650px,100%);margin:auto;transform:none}.la-quiz-layout{grid-template-columns:1fr;gap:35px}.la-quiz-intro{text-align:center}.la-quiz-benefit{display:flex;justify-content:center;flex-wrap:wrap}.la-rescue-card{grid-template-columns:1fr;gap:25px}.la-price-panel{max-width:420px;width:100%}.la-pricing-grid{grid-template-columns:1fr;max-width:540px;margin:auto}.la-plan-card>p{min-height:0}}
 @media(max-width:680px){.la-container,.la-nav-inner{width:calc(100% - 34px)}.la-nav-inner{height:67px}.la-menu-toggle{display:block}.la-nav-links{display:none;position:absolute;top:67px;left:0;right:0;padding:20px 22px 24px;background:#0c0e1a;border-bottom:1px solid var(--line);align-items:stretch;gap:18px;flex-direction:column}.la-nav-links.is-open{display:flex}.la-nav-links .la-nav-cta{justify-content:center}.la-hero{padding:70px 0 35px;min-height:0}.la-hero h1{font-size:46px;letter-spacing:-2.8px}.la-hero-lead{font-size:14px}.la-hero-actions{flex-direction:column}.la-hero-actions .la-button{width:100%}.la-demo-content{padding:15px 12px}.la-demo-screen{min-height:260px}.la-demo-sidebar{width:39px;padding:13px 8px}.la-demo-heading strong{font-size:12px}.la-flow-step{min-width:55px}.la-flow-step>span{width:33px;height:33px}.la-flow-step b{font-size:8px}.la-flow-step small{font-size:7px}.la-section{padding:75px 0}.la-section-heading{margin-bottom:32px}.la-section-heading h2,.la-quiz-intro h2{font-size:34px}.la-steps-grid,.la-principles-grid{grid-template-columns:1fr}.la-step-card{min-height:0}.la-quiz-card{padding:20px;min-height:0}.la-quiz-question h3{font-size:20px}.la-result-summary{grid-template-columns:1fr}.la-result{min-height:0}.la-rescue-card{padding:27px 22px}.la-rescue-copy h2{font-size:32px}.la-price-panel{padding:21px}.la-bottom-cta{padding:75px 0}.la-bottom-cta h2{font-size:42px;letter-spacing:-2px}.la-footer-inner{padding:22px 0;flex-direction:column;align-items:flex-start}.la-footer-inner>div{padding-bottom:4px}.la-demo-wrap{padding:8px}.la-demo-caption{font-size:8px}.la-scroll-cue{margin-top:35px}}
 @media(prefers-reduced-motion:reduce){.la-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Chapter 1 refinement: clearer visual hierarchy, problem/use-case storytelling, product preview and FAQ */
+.la-heading-centered{text-align:center;max-width:760px;margin-left:auto;margin-right:auto}
+.la-heading-centered h2 span,.la-product-copy h2 span,.la-faq-intro h2 span{background:linear-gradient(100deg,#b5a2ff 5%,#e0a4ff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.la-problem{background:radial-gradient(ellipse at 50% 0,rgba(132,106,230,.09),transparent 58%),#0a0c17}
+.la-problem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.la-problem-card{position:relative;display:flex;flex-direction:column;gap:22px;min-height:235px;padding:25px;border:1px solid rgba(255,255,255,.085);border-radius:16px;background:linear-gradient(145deg,rgba(25,29,48,.92),rgba(14,17,29,.95));overflow:hidden;transition:transform .25s,border-color .25s}
+.la-problem-card:hover{transform:translateY(-4px);border-color:rgba(177,157,255,.38)}
+.la-visual-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;color:#c0b1ff;background:rgba(164,140,255,.12);border:1px solid rgba(164,140,255,.16)}
+.la-problem-card h3{font:700 17px Manrope;margin:0 0 9px}.la-problem-card p{color:#9ba4ba;font-size:12px;line-height:1.75;margin:0;max-width:340px}.la-problem-index{position:absolute;right:20px;top:24px;color:rgba(180,166,255,.23);font:800 25px Manrope}
+.la-problem-note{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px auto 0;padding:14px 18px;max-width:760px;border:1px solid rgba(171,151,255,.16);border-radius:12px;background:rgba(145,120,255,.055);color:#c4c8d8;font-size:11px;line-height:1.6;text-align:center}.la-problem-note svg{color:#b9a7ff;flex-shrink:0}
+.la-use-cases{background:#0b0d18}.la-use-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.la-use-card{overflow:hidden;border:1px solid rgba(255,255,255,.085);border-radius:17px;background:linear-gradient(145deg,#15192a,#101321);transition:transform .25s,border-color .25s}.la-use-card:hover{transform:translateY(-4px);border-color:rgba(176,157,255,.35)}
+.la-use-art{height:185px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(143,118,255,.2),transparent 65%),#121629}.la-use-art:before,.la-use-art:after{content:"";position:absolute;border:1px solid rgba(180,164,255,.1);border-radius:50%;width:260px;height:260px}.la-use-art:after{width:340px;height:340px}.art-window{position:relative;z-index:1;display:grid;gap:9px;width:62%;padding:17px 19px;border:1px solid rgba(192,178,255,.2);border-radius:12px;background:rgba(12,15,28,.91);box-shadow:0 18px 45px rgba(0,0,0,.3);transform:rotate(-3deg)}.art-window i,.art-browser>span{width:6px;height:6px;display:inline-block;margin-right:4px;border-radius:50%;background:#a997ff}.art-window b{font-size:11px;color:#e5e0ff}.art-window em{font-size:10px;color:#b5a6ff;font-style:normal}.art-window small{font-size:8px;color:#818ba5}.art-spark{position:absolute;z-index:2;right:21%;top:23%;color:#e0a7ff;font-size:27px;text-shadow:0 0 22px #b79bff;animation:la-float 4s ease-in-out infinite}
+.art-browser{position:relative;z-index:1;width:65%;height:120px;padding:13px;border:1px solid rgba(186,170,255,.22);border-radius:11px;background:rgba(12,15,28,.92);box-shadow:0 18px 45px rgba(0,0,0,.3);transform:rotate(2deg)}.art-browser>span{background:#8ee0b6}.art-browser b{display:block;margin-top:12px;color:#e7e5f4;font-size:12px}.art-browser-lines{display:grid;gap:6px;margin-top:12px}.art-browser-lines i{height:5px;width:85%;border-radius:5px;background:rgba(184,169,255,.25)}.art-browser-lines i:nth-child(2){width:60%}.art-browser-lines i:nth-child(3){width:72%}.art-orbit{position:absolute;right:18%;top:24%;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#a48bff;color:#151126;font-size:22px;box-shadow:0 0 35px rgba(164,139,255,.4)}
+.art-terminal{position:relative;z-index:1;width:70%;padding:17px;border:1px solid rgba(150,225,190,.18);border-radius:11px;background:#0b1118;box-shadow:0 18px 45px rgba(0,0,0,.3);display:grid;gap:11px}.art-terminal>span{color:#7e8ba0;font-size:9px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}.art-terminal code{font:10px ui-monospace,monospace;color:#c7cde0}.art-terminal code i{color:#b7a3ff;font-style:normal}.art-terminal .terminal-ok{color:#8ce0b5}
+.art-team-card{position:relative;z-index:1;width:66%;padding:20px;border:1px solid rgba(180,162,255,.18);border-radius:12px;background:rgba(15,18,33,.93);box-shadow:0 18px 45px rgba(0,0,0,.3)}.team-avatar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#a28bff;color:#17132a;border:2px solid #171a2a;font-weight:800;font-size:11px}.team-avatar.second{margin-left:-9px;background:#8dddb8}.team-avatar.third{margin-left:-9px;background:#efb5d4}.art-team-card b,.art-team-card small{display:block}.art-team-card b{margin-top:15px;color:#ece9fb;font-size:12px}.art-team-card small{margin-top:5px;color:#8e98ae;font-size:9px}
+.la-use-body{padding:22px 23px 24px}.la-use-label{color:#b6a4ff;font-size:9px;font-weight:800;letter-spacing:1.2px}.la-use-body h3{font:700 19px/1.3 Manrope;letter-spacing:-.4px;margin:12px 0 9px;color:#f1effb}.la-use-body p{min-height:58px;margin:0;color:#9da6bb;font-size:11px;line-height:1.75}.la-use-body a,.la-text-link{display:inline-flex;align-items:center;gap:7px;margin-top:17px;color:#c7b9ff;text-decoration:none;font-size:11px;font-weight:700}.la-use-body a:hover,.la-text-link:hover{color:#fff}
+.la-product-view{background:radial-gradient(ellipse at 85% 50%,rgba(137,113,237,.11),transparent 45%),#090b15;overflow:hidden}.la-product-layout{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:65px}.la-product-copy h2,.la-faq-intro h2{font:800 clamp(34px,4.2vw,48px)/1.12 Manrope;letter-spacing:-1.9px;margin:16px 0}.la-product-copy>p,.la-faq-intro>p{color:#9ca5ba;font-size:13px;line-height:1.8}.la-product-points{display:grid;gap:16px;margin:25px 0}.la-product-points>div{display:flex;align-items:flex-start;gap:11px}.la-product-points>div>span{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border-radius:8px;background:rgba(139,221,179,.12);color:#8ddfb5}.la-product-points p{display:grid;gap:4px;margin:0}.la-product-points strong{font-size:12px;color:#e7e8f2}.la-product-points small{font-size:10px;line-height:1.6;color:#929bb1}.la-product-visual{min-width:0}.la-product-window{border:1px solid rgba(185,169,255,.2);border-radius:15px;overflow:hidden;background:#111626;box-shadow:0 30px 90px rgba(0,0,0,.36);transform:perspective(1200px) rotateY(-5deg) rotateX(2deg)}.la-product-window-top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid rgba(255,255,255,.07);background:#151a2b}.la-product-window-top>small{font-size:8px;letter-spacing:1px;color:#828da5}.la-product-avatar{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#a994ff;color:#17132b;font-size:9px;font-weight:800}.la-product-window-body{display:grid;grid-template-columns:48px 1fr;min-height:330px}.la-product-window-body aside{display:flex;flex-direction:column;align-items:center;gap:20px;padding:17px 0;border-right:1px solid rgba(255,255,255,.06);background:#101525}.la-product-window-body aside b{color:#bbaaff;font-size:10px}.la-product-window-body aside i{width:17px;height:17px;border-radius:5px;background:rgba(255,255,255,.08)}.la-product-window-body aside i.active{background:rgba(172,150,255,.35);outline:1px solid rgba(172,150,255,.4)}.la-product-main{padding:20px;min-width:0}.la-product-title{display:flex;justify-content:space-between;align-items:center;gap:12px}.la-product-title>div{display:grid;gap:4px}.la-product-title small,.la-product-metrics small{font-size:7px;letter-spacing:1px;color:#7e89a2}.la-product-title strong{font:700 17px Manrope;color:#f0eef9}.la-product-title>span{padding:7px 10px;border-radius:6px;background:#9c85f5;color:#17132a;font-size:8px;font-weight:800}.la-product-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.la-product-metrics>div{display:grid;gap:5px;padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(255,255,255,.025)}.la-product-metrics b{font:800 22px Manrope;color:#f1effb}.la-product-metrics em{font-style:normal;color:#7f8ba3;font-size:8px}.la-product-list{padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(255,255,255,.02)}.la-product-list-head{display:flex;justify-content:space-between;margin-bottom:10px}.la-product-list-head b{font-size:9px;color:#dfe1ed}.la-product-list-head small{font-size:8px;color:#a997ff}.la-product-list>div:not(.la-product-list-head){display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}.project-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.project-dot.purple{background:#b29cff}.project-dot.green{background:#82dcb0}.project-dot.orange{background:#efb878}.la-product-list>div>span{display:grid;gap:3px;flex:1;min-width:0}.la-product-list>div>span b{font-size:8px;color:#dfe1ed}.la-product-list>div>span small{font-size:7px;color:#7e89a2}.la-product-list>div>em{font-style:normal;color:#8ddfb5;font-size:7px}.la-product-insight{display:flex;gap:9px;align-items:center;margin-top:12px;padding:10px;border-radius:8px;background:rgba(157,134,255,.09);color:#b9a7ff}.la-product-insight span{display:grid;gap:3px}.la-product-insight b{font-size:8px}.la-product-insight small{font-size:7px;color:#9ea7bc}.la-product-caption{text-align:center;color:#747f98;font-size:9px;line-height:1.5;margin:13px 0 0}
+.la-faq{background:#0a0c16;padding-top:85px;padding-bottom:85px}.la-faq-layout{display:grid;grid-template-columns:.7fr 1.3fr;gap:70px}.la-faq-list{border-top:1px solid var(--line)}.la-faq-list details{border-bottom:1px solid var(--line);padding:0 3px}.la-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:15px;list-style:none;padding:19px 0;color:#e8e7f2;font-size:12px;font-weight:700;cursor:pointer}.la-faq-list summary::-webkit-details-marker{display:none}.la-faq-list summary span{color:#b9a7ff;font-size:20px;font-weight:400;transition:transform .2s}.la-faq-list details[open] summary span{transform:rotate(45deg)}.la-faq-list details p{max-width:650px;margin:0;padding:0 25px 19px 0;color:#9da6bb;font-size:11px;line-height:1.8}
+.la-footer{background:#070910}.la-footer-main{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:35px;padding-top:48px;padding-bottom:42px}.la-footer-brand p{max-width:230px;color:#858fa6;font-size:10px;line-height:1.7}.la-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:11px}.la-footer-column b{margin-bottom:4px;color:#e6e5f0;font-size:10px}.la-footer-column a,.la-footer-column span{color:#8993a9;text-decoration:none;font-size:10px;line-height:1.65}.la-footer-column a:hover{color:#c4b5ff}.la-footer-bottom{display:flex;justify-content:space-between;gap:20px;padding-top:17px;padding-bottom:20px;border-top:1px solid rgba(255,255,255,.07);color:#6e7890;font-size:9px}
+@keyframes la-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-8px) rotate(8deg)}}
+@media(max-width:900px){.la-problem-grid{grid-template-columns:1fr}.la-problem-card{min-height:0;display:grid;grid-template-columns:43px 1fr;gap:15px;align-items:start}.la-problem-card>div{padding-right:25px}.la-problem-index{top:22px}.la-product-layout{grid-template-columns:1fr;gap:38px}.la-product-copy{max-width:650px}.la-product-window{transform:none}.la-faq-layout{grid-template-columns:1fr;gap:28px}.la-faq-intro{max-width:650px}.la-footer-main{grid-template-columns:1.3fr 1fr 1fr;}.la-footer-column:last-child{grid-column:2/4}}
+@media(max-width:680px){.la-problem-grid{gap:10px}.la-problem-card{padding:19px;grid-template-columns:37px 1fr}.la-visual-icon{width:37px;height:37px}.la-problem-card h3{font-size:15px}.la-problem-card p{font-size:11px}.la-problem-note{align-items:flex-start;text-align:left;font-size:10px}.la-use-grid{grid-template-columns:1fr}.la-use-art{height:165px}.la-use-body{padding:19px}.la-use-body h3{font-size:18px}.la-use-body p{min-height:0}.la-product-copy h2,.la-faq-intro h2{font-size:36px}.la-product-window-body{grid-template-columns:37px 1fr;min-height:0}.la-product-main{padding:13px}.la-product-title strong{font-size:14px}.la-product-metrics{gap:7px}.la-product-metrics>div{padding:9px}.la-product-metrics b{font-size:19px}.la-product-list{padding:9px}.la-product-window-top{padding:0 10px}.la-product-window-top>small{font-size:7px}.la-faq{padding-top:65px;padding-bottom:65px}.la-faq-list summary{font-size:11px;padding:17px 0}.la-footer-main{grid-template-columns:1fr 1fr;gap:28px;padding-top:35px;padding-bottom:30px}.la-footer-brand{grid-column:1/3}.la-footer-column:last-child{grid-column:1/3}.la-footer-bottom{flex-direction:column;gap:7px}.la-hero .la-trust-line{gap:9px 14px}}
+@media(prefers-reduced-motion:reduce){.la-problem-card,.la-use-card,.art-spark,.la-faq-list summary span{transition:none!important;animation:none!important}}
+
 `;
