@@ -6,7 +6,7 @@ import {
   Rocket, ShieldCheck, Sparkles, Terminal, X, Zap, AlertTriangle, Database,
 } from "lucide-react";
 import logo from "../assets/logo.png";
-import demoVideo from "../assets/DeployAlly.mp4";
+import demoVideo from "../assets/LaunchAlly.mp4";
 
 const questions = [
   {
