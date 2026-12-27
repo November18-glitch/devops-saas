@@ -165,7 +165,7 @@ export default function Landing() {
             <div className="la-hero-copy">
               <div className="la-eyebrow"><span className="la-live-dot" /> REPOSITORY CHECKS · DEPLOYMENT · PROJECT WORKSPACE</div>
               <h1>Your project is built.<br /><span>Let’s get it live.</span></h1>
-              <p className="la-hero-lead">Connect a public GitHub repository. LaunchAlly checks how the project is put together, identifies its build setup and helps you work through the steps to deployment—without making you decode every setting yourself.</p>
+              <p className="la-hero-lead">Connect a public GitHub repository. LaunchAlly checks how the project is put together, identifies its build setup and helps you work through the steps to deployment, without making you decode every setting yourself.</p>
               <div className="la-hero-actions">
                 <a className="la-button la-button-primary" href="#repository-check">See repository analysis <ArrowRight size={17} /></a>
                 <button className="la-button la-button-ghost" onClick={() => setShowVideo(true)}><Play size={16} fill="currentColor" /> Watch the demo</button>
